@@ -29,7 +29,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #music.off{opacity:.45;text-decoration:line-through}
 .heart{font-size:2.4rem;line-height:1;color:#ff8fab}
 .btns{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}
-#card{position:fixed;top:10%;left:50%;translate:-50% 0;width:min(22rem,90%);max-height:80%;overflow:auto;padding:1.4rem;border-radius:1.2rem;background:#fff4df;color:#3a2140;box-shadow:0 20px 60px #000a;animation:unfold .8s ease both}
+#card{position:fixed;top:24%;left:50%;translate:-50% 0;width:min(22rem,90%);max-height:70%;overflow:auto;padding:1.4rem;border-radius:1.2rem;background:#fff4df;color:#3a2140;box-shadow:0 20px 60px #000a;animation:unfold .8s ease both}
 #card[hidden]{display:none}
 #card p{white-space:pre-line;font:400 1.05rem/1.7 "Young Serif",Georgia,serif;margin-bottom:1rem}
 #card textarea{width:100%;height:6rem;margin-bottom:1rem;padding:.7rem;border-radius:.7rem;border:1px solid #c9a46b;font:inherit;touch-action:auto}
@@ -48,7 +48,7 @@ const HER_NAME = "Varshaaa";
 const FROM = "Balaji";
 const BIRTHDAY_URL = "";
 const MUSIC_FILE = "music.mp3";
-const LETTER = "Varshaaa,\n\nA new year feels like a good time to say a small thing: I’m really glad you’re in it.\n\nI hope 2027 is kind to you, brings you what you’ve been quietly hoping for, and gives you plenty of reasons to laugh.\n\n♥";
+const LETTER = "Pisces (Meenam) this, Pisces that nu nerya reels patrupa...But whatever it is, I just want you to be happy this year.";
 
 const NY=new Date(2027,0,1).getTime(), BD=new Date(2027,0,19).getTime();
 const hash=location.hash;
@@ -149,10 +149,10 @@ const card=$("card");
 const saved=()=>{try{return localStorage.getItem("wish")||""}catch(e){return ""}};
 const close=()=>card.hidden=true;
 function open_(html){card.innerHTML=html+'<button id="shut">Close</button>';card.hidden=false;$("shut").onclick=close}
-function letter(){open_("<p></p>");card.querySelector("p").textContent=LETTER;chime(587)}
+function letter(){open_("<p></p><p>Wishing you a beautiful year ahead</p>");card.querySelector("p").textContent=LETTER;chime(587)}
 let rise=null;
 function wishCard(){
-  open_('<p>Your wish for 2027.\nIt stays on this phone and comes back to you on January 19.</p><textarea id="w" maxlength="200" aria-label="Your wish"></textarea><button id="send">Send it to the stars</button>');
+  open_('<p>Your wish for 2027.\nIt stays safe on this phone.</p><textarea id="w" maxlength="200" aria-label="Your wish"></textarea><button id="send">Send it to the stars</button>');
   $("w").value=saved();
   $("send").onclick=()=>{
     const v=$("w").value.trim(); if(!v) return;
@@ -200,6 +200,7 @@ cv.addEventListener("pointermove",e=>{
   if(!drag.moved&&Math.hypot(px-drag.px,py-drag.py)<14) return;
   drag.moved=true;
   if(drag.on==="boat"){boat.tx=px;boat.ty=Math.max(HZ+14,py)}
+  else if(drag.on==="bottle"){bottle.hx=px;bottle.hy=Math.max(HZ+18,Math.min(py,H-20))}
   else if(py<HZ){
     for(let i=0;i<5;i++){const k=i/5;sparks.push({x:drag.x+(px-drag.x)*k,y:drag.y+(py-drag.y)*k,vx:rnd(-.7,.7),vy:rnd(-.9,.4),l:rnd(.4,.8),h:rnd(25,55)})}
     whoosh(false);
@@ -242,8 +243,12 @@ function afloat(t){
   x.drawImage(lamp,-54,-42+Math.sin(t/380),44,44);
   x.restore();
   if(stage!=="wait"){
-    bottle.x=W*.18+Math.sin(t/2600)*W*.05; bottle.y=HZ+40+Math.sin(t/700)*3;
-    x.save(); x.translate(bottle.x,bottle.y); x.rotate(-1.15+Math.sin(t/800)*.12);
+    if(bottle.hx==null){bottle.hx=bottle.px=W*.18;bottle.hy=bottle.py=HZ+40;bottle.vx=bottle.vy=0}
+    bottle.vx=(bottle.vx+(bottle.hx-bottle.px)*.0022)*.945; bottle.vy=(bottle.vy+(bottle.hy-bottle.py)*.0022)*.945;
+    bottle.px+=bottle.vx; bottle.py+=bottle.vy;
+    bottle.x=bottle.px+Math.sin(t/2600)*14; bottle.y=bottle.py+Math.sin(t/700)*3;
+    if(Math.hypot(bottle.vx,bottle.vy)>.35&&Math.random()<.12) rings.push({x:bottle.x,y:bottle.y+10,r:5});
+    x.save(); x.translate(bottle.x,bottle.y); x.rotate(-1.15+Math.sin(t/800)*.12+bottle.vx*.09);
     x.shadowColor="#bff5e6"; x.shadowBlur=14+8*Math.sin(t/300);
     x.fillStyle="#8fd8c8cc"; x.fillRect(-9,-13,18,30); x.fillRect(-4,-23,8,11);
     x.shadowBlur=0; x.fillStyle="#fff0cf"; x.fillRect(-4,-7,8,19); x.fillStyle="#b7794a"; x.fillRect(-4,-28,8,5);
@@ -268,7 +273,7 @@ function enter(s){
   if(s==="wish"){
     partyUntil=Date.now()+16000; chime(523);
     for(let i=0;i<24;i++) lantern(rnd(0,W),HZ+rnd(0,H*.5));
-    low.innerHTML='<p class="heart" aria-label="love">♥</p><div class="btns" id="btns"><button id="own">Make a wish</button></div>';
+    low.innerHTML='<p class="heart" aria-label="love">💕</p><div class="btns" id="btns"><button id="own">Make a wish</button></div>';
     $("own").onclick=wishCard;
   }
   if(s==="soon") low.innerHTML='<div class="time" id="time"></div><p>A day that belongs to you is coming.<br>One lantern lights for each day of the wait.</p><div class="days" id="days">'+"<i></i>".repeat(19)+'</div>';
@@ -276,7 +281,7 @@ function enter(s){
     partyUntil=Date.now()+12000;
     for(let i=0;i<19;i++) lantern(rnd(0,W),HZ+rnd(0,H*.3));
     low.innerHTML='<p>All nineteen lanterns are lit. Your surprise is waiting.</p>'+(BIRTHDAY_URL?`<a class="go" href="${BIRTHDAY_URL}" target="_blank" rel="noopener">Open your birthday surprise</a>`:'<p class="time">Still being wrapped…</p>');
-    const w=saved(); if(w){const q=document.createElement("p");q.textContent="Your New Year wish: “"+w+"”";low.prepend(q)}
+    
   }
 }
 function tick(){
